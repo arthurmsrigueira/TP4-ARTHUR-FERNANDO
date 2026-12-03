@@ -1,4 +1,11 @@
 {
     "java.project.sourcePaths": ["Projeto"],
-    "java.project.outputPath": "bin"
+    "java.project.outputPath": "bin",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-27",
+            "path": "${userHome}/.jdks/openjdk-27",
+            "default": true
+        }
+    ]
 }

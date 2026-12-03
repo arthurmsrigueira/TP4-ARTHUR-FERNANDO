@@ -210,6 +210,16 @@ public final class Main {
         return teclado.nextLine().trim();
     }
 
+    private static void ordenarArquivo(Path entrada, int limite, int numFitas) throws IOException {
+        String nome = entrada.getFileName().toString();
+        if (!nome.toLowerCase(Locale.ROOT).endsWith(".txt")) {
+            throw new IOException("Escolha um arquivo .txt.");
+        }
+        Path saida = entrada.resolveSibling(nome.substring(0, nome.length() - 4) + "-saida.txt");
+        ordenar(entrada, saida, limite, numFitas);
+        System.out.println("Gerado: " + saida);
+    }
+
     public static void main(String[] args) {
         try (Scanner teclado = new Scanner(System.in)) {
             if (args.length > 4) {
@@ -237,20 +247,22 @@ public final class Main {
                 numFitas = args.length == 2 ? Integer.parseInt(args[1]) : 0;
             }
 
-            Path pasta = Paths.get(perguntar(teclado, "Cole o caminho da pasta: ").replace("\"", ""));
-            if (!Files.isDirectory(pasta)) throw new IOException("Pasta invalida: " + pasta);
+            Path caminho = Paths.get(perguntar(teclado, "Cole o caminho: ").replace("\"", ""));
+            if (Files.isRegularFile(caminho)) {
+                ordenarArquivo(caminho, limite, numFitas);
+                return;
+            }
+            if (!Files.isDirectory(caminho)) throw new IOException("Caminho invalido: " + caminho);
 
             int total = 0;
-            try (DirectoryStream<Path> arquivos = Files.newDirectoryStream(pasta)) {
+            try (DirectoryStream<Path> arquivos = Files.newDirectoryStream(caminho)) {
                 for (Path entrada : arquivos) {
                     String nome = entrada.getFileName().toString();
                     String minusculo = nome.toLowerCase(Locale.ROOT);
                     if (!minusculo.endsWith(".txt") || minusculo.endsWith("-saida.txt")
                             || !Files.isRegularFile(entrada)) continue;
 
-                    Path saida = pasta.resolve(nome.substring(0, nome.length() - 4) + "-saida.txt");
-                    ordenar(entrada, saida, limite, numFitas);
-                    System.out.println("Gerado: " + saida);
+                    ordenarArquivo(entrada, limite, numFitas);
                     total++;
                 }
             }
