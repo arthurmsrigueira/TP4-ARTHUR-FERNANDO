@@ -8,6 +8,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 import java.nio.file.Paths;
+import java.util.Locale;
+import java.util.Scanner;
 
 public final class Main {
     static final class Entidade {
@@ -202,16 +204,57 @@ public final class Main {
         }
     }
 
-    // Recebe os caminhos de entrada e saida, o limite de registros e, opcionalmente, o numero de fitas
+    private static String perguntar(Scanner teclado, String mensagem) {
+        System.out.print(mensagem);
+        if (!teclado.hasNextLine()) throw new IllegalArgumentException("Entrada interrompida.");
+        return teclado.nextLine().trim();
+    }
+
     public static void main(String[] args) {
-        if (args.length != 3 && args.length != 4) {
-            System.err.println("Uso: java Main entrada.txt saida.txt NUM_ENTIDADES [NUM_FITAS]");
-            System.exit(1);
-        }
-        try {
-            int limite = Integer.parseInt(args[2]);
-            int numFitas = args.length == 4 ? Integer.parseInt(args[3]) : 0;
-            ordenar(Paths.get(args[0]), Paths.get(args[1]), limite, numFitas);
+        try (Scanner teclado = new Scanner(System.in)) {
+            if (args.length > 4) {
+                throw new IllegalArgumentException("Uso: java Main entrada.txt saida.txt NUM_ENTIDADES [NUM_FITAS]"
+                        + " ou java Main [NUM_ENTIDADES [NUM_FITAS]]");
+            }
+            if (args.length >= 3) {
+                Path entrada = Paths.get(args[0]);
+                Path saida = Paths.get(args[1]);
+                int limite = Integer.parseInt(args[2]);
+                int numFitas = args.length == 4 ? Integer.parseInt(args[3]) : 0;
+                ordenar(entrada, saida, limite, numFitas);
+                System.out.println("Gerado: " + saida);
+                return;
+            }
+
+            int limite;
+            int numFitas;
+            if (args.length == 0) {
+                limite = Integer.parseInt(perguntar(teclado, "Quantidade maxima de entidades em memoria: "));
+                String fitas = perguntar(teclado, "Quantidade de fitas (Enter para automatico): ");
+                numFitas = fitas.isEmpty() ? 0 : Integer.parseInt(fitas);
+            } else {
+                limite = Integer.parseInt(args[0]);
+                numFitas = args.length == 2 ? Integer.parseInt(args[1]) : 0;
+            }
+
+            Path pasta = Paths.get(perguntar(teclado, "Cole o caminho da pasta: ").replace("\"", ""));
+            if (!Files.isDirectory(pasta)) throw new IOException("Pasta invalida: " + pasta);
+
+            int total = 0;
+            try (DirectoryStream<Path> arquivos = Files.newDirectoryStream(pasta)) {
+                for (Path entrada : arquivos) {
+                    String nome = entrada.getFileName().toString();
+                    String minusculo = nome.toLowerCase(Locale.ROOT);
+                    if (!minusculo.endsWith(".txt") || minusculo.endsWith("-saida.txt")
+                            || !Files.isRegularFile(entrada)) continue;
+
+                    Path saida = pasta.resolve(nome.substring(0, nome.length() - 4) + "-saida.txt");
+                    ordenar(entrada, saida, limite, numFitas);
+                    System.out.println("Gerado: " + saida);
+                    total++;
+                }
+            }
+            if (total == 0) System.out.println("Nenhum arquivo .txt de entrada encontrado.");
         } catch (IOException | IllegalArgumentException | ArithmeticException erro) {
             System.err.println("Erro: " + erro.getMessage());
             System.exit(1);

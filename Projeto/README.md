@@ -33,40 +33,18 @@ TP-Prog4/
      ficar abertos ao mesmo tempo; acima disso o programa faz mais passadas em vez de falhar.
 3. O resultado é movido para o caminho de saída só no final, e as fitas temporárias são apagadas.
 
-## Compilar
+## Compilar e executar
 
-```
-javac -d bin *.java
-```
+Na pasta `Projeto`, compile com `javac Main.java QuickSort.java HeapMaximo.java`.
 
-## Executar
+Para ordenar um arquivo, informe entrada, saída, limite de entidades e, opcionalmente, o número de fitas.
 
-```
-java -cp bin Main entrada.txt saida.txt NUM_ENTIDADES [NUM_FITAS]
+```powershell
+java Main ..\Entradas\entrada1.txt ..\Entradas\entrada1-saida.txt 6 2
 ```
 
-- `NUM_ENTIDADES`: quantas entidades cabem na memória (m)
-- `NUM_FITAS` (opcional, desafio): número de fitas de entrada f, mínimo 2. Padrão: n/m
+O limite deve ser positivo. O número de fitas deve ser pelo menos 2 quando informado. Omita esse último argumento para usar o cálculo automático. Se a saída já existir, ela será substituída.
 
-Exemplos:
+Para processar uma pasta, execute `java Main 6 2` ou `java Main 6` e informe o caminho da pasta. Cada arquivo recebe uma saída com o sufixo `-saida.txt`. Arquivos com esse sufixo são ignorados na leitura.
 
-```
-java -cp bin Main entrada.txt saida.txt 6
-java -cp bin Main entrada.txt saida.txt 6 2
-```
-
-## Testes
-
-Os arquivos de teste ficam em `testes/` (exemplos do enunciado, com a saída esperada):
-
-```
-java -cp bin Main testes\exemplo2_entrada.txt testes\saida2.txt 6 2
-fc.exe testes\saida2.txt testes\exemplo2_esperado.txt
-```
-
-O gerador do professor fica em `gerador/`:
-
-```
-javac -d gerador gerador\GeraCarga.java
-java -cp gerador GeraCarga testes\carga_100000.txt 100000
-```
+Com `java Main` ou Run do VS Code, responda às perguntas no terminal. Pressione Enter no campo de fitas para usar o padrão. Informe `Entradas` se estiver na raiz do repositório ou `..\Entradas` se estiver em `Projeto`.
