@@ -230,7 +230,7 @@ public final class Main {
             int numFitas;
             if (args.length == 0) {
                 limite = Integer.parseInt(perguntar(teclado, "Quantidade maxima de entidades em memoria: "));
-                String fitas = perguntar(teclado, "Quantidade de fitas (Enter para automatico): ");
+                String fitas = perguntar(teclado, "Quantidade de fitas: ");
                 numFitas = fitas.isEmpty() ? 0 : Integer.parseInt(fitas);
             } else {
                 limite = Integer.parseInt(args[0]);
